@@ -48,19 +48,53 @@ Verify outputs on LEDs/scope.
 ```
 `timescale 1ns / 1ps
 module mux4to1 (
-    input  wire i0,
-    input  wire i1,
-    input  wire i2,
-    input  wire i3,
-    input  wire [1:0] sel,
-    output wire y
+     input wire A,
+    input wire B,
+    input wire C,
+    input wire D,
+    input wire S0,
+    input wire S1,
+    output reg Y
 );
-    //
---
---
---
+    always @(*) begin
+case({S1,S0}) 
+2'b00 : Y = A;
+2'b01 : Y = B;
+2'b10 : Y = C;
+2'b11 : Y = D;
+default : Y = 1'b0;
+endcase
+        
+    end
+endmodule
+```
+# Testbench Code:
+```
+// Testbench Skeleton
+`timescale 1ns/1ps
+module tb_mux;
 
-   endmodule
+    // Declare testbench signals
+    reg A, B, C, D;
+    reg S0, S1;
+    wire Y;
+
+    // Instantiate DUT
+    mux uut (
+        .A(A), .B(B), .C(C), .D(D),
+        .S0(S0), .S1(S1),
+        .Y(Y)
+    );
+
+    initial begin
+         #10;A=1;B=0;C=0;D=0;S0=1;S1=1;
+       #10;A=0;B=1;C=1;D=0;S0=0;S1=1;
+       #10;A=0;B=0;C=0;D=1;S0=1;S1=0;
+       #10;A=1;B=1;C=1;D=1;S0=0;S1=0;
+        #10 $stop;
+    end
+
+endmodule
 ```
 # Constraint file for Seven-Segment Display
 ```
